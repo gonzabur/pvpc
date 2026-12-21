@@ -2,6 +2,8 @@
 
 Web estática con el precio PVPC de la luz en España hora a hora (hoy y, cuando se publica, mañana).
 
+Web publicada: https://gonzabur.github.io/pvpc/
+
 - Datos: REE (`apidatos.ree.es`, serie PVPC 1001), sin token, en €/kWh. Sin dependencias ni build.
 - Archivos: `index.html` (interfaz), `pvpc.js` (lógica pura), `test.mjs` (`node test.mjs`).
 - Local: `python3 -m http.server 8000` y abrir `http://localhost:8000/`. Publicar: GitHub Pages desde la raíz.
