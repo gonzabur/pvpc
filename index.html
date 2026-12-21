@@ -67,6 +67,7 @@ h1 { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 1.2r
 .top h1 { min-height: 34px; }
 /* Botón de aspecto al estilo del Centro de control de macOS: círculo medio relleno, sin texto. */
 .tema-btn { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--fg) 18%, var(--bg)); color: var(--fg); }
+:root:not([data-theme="dark"]) .tema-btn { background: var(--card); }  /* claro: como las tarjetas */
 .tema-btn svg > * { transform-origin: 10px 10px; }
 .tema-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1 img { width: 26px; height: 26px; border-radius: 6px; }
