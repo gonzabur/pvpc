@@ -1,5 +1,5 @@
 // Lógica pura del PVPC: sin DOM ni red.
-export const VERSION = '1.11.3';
+export const VERSION = '1.11.4';
 const TZ = 'Europe/Madrid';
 const fmtMadrid = new Intl.DateTimeFormat('en-CA', {
   timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23',
@@ -42,7 +42,9 @@ function hourlySpot(values, date) {
 
 // Respuesta de REE -> { today, tomorrow, estimate }: arrays de {hour, price, t} (price en €/kWh, t en ms).
 // Lanza error si no hay serie PVPC o no hay datos de hoy; mañana vacío es normal.
-// estimate (solo si mañana oficial está vacío) = spot de mañana + (PVPC - spot) de hace 7 días, hora a hora.
+// estimate (solo si mañana oficial está vacío) = spot de mañana + (PVPC - spot) de un día de referencia, hora a hora.
+// Referencia: hace 7 días (desde mañana) o, si no, el más reciente de los 6 anteriores, con el mismo tipo de peaje
+// (todo valle: fin de semana y festivo; o laborable) y datos completos.
 export function parse(json, today, tomorrow) {
   if (json.errors) throw new Error('La API devolvió un error');
   const serie = json.included?.find((x) => x.id === '1001');
@@ -54,18 +56,21 @@ export function parse(json, today, tomorrow) {
     day?.push({ hour: v.datetime.slice(11, 13), price: toKwh(v.value), t: Date.parse(v.datetime) });
   }
   if (!out.today.length) throw new Error('Sin precios de hoy');
-  // ponytail: sin estimación la semana posterior a un cambio horario ni con huecos; en festivos los peajes
-  // cambian y puede errar. Todo o nada: nunca estimaciones parciales.
+  // ponytail: sin estimación el día de cambio horario ni sin un día de referencia válido. Todo o nada: nunca estimaciones parciales.
   if (!out.tomorrow.length) {
-    const ref = addDays(tomorrow, -7);
     const spot = json.included.find((x) => x.id === '600')?.attributes.values ?? [];
     const sT = hourlySpot(spot, tomorrow);
-    const sR = hourlySpot(spot, ref);
-    const pR = Object.fromEntries(serie.attributes.values.filter((v) => v.datetime.startsWith(ref))
-      .map((v) => [v.datetime.slice(11, 13), toKwh(v.value)]));
     const hours = Object.keys(sT ?? {}).sort();  // sort: las claves '10'..'23' saltarían delante de '00'..'09'
-    if (sR && hours.every((h) => sR[h] && pR[h] !== undefined)) {
+    const allValle = (d) => period(d, 12) === 'valle';
+    for (const n of sT ? [7, 1, 2, 3, 4, 5, 6] : []) {
+      const ref = addDays(tomorrow, -n);
+      if (allValle(ref) !== allValle(tomorrow)) continue;
+      const sR = hourlySpot(spot, ref);
+      const pR = Object.fromEntries(serie.attributes.values.filter((v) => v.datetime.startsWith(ref))
+        .map((v) => [v.datetime.slice(11, 13), toKwh(v.value)]));
+      if (!sR || !hours.every((h) => sR[h] && pR[h] !== undefined)) continue;
       out.estimate = hours.map((h) => ({ hour: h, price: sT[h].price + (pR[h] - sR[h].price), t: sT[h].t }));
+      break;
     }
   }
   return out;
@@ -231,25 +236,26 @@ export function slotSolar(hourly, ymd, hour) {
   return { w, icon: weatherIcon(hourly.weather_code[i]), day: hourly.is_day[i] === 1 || hourly.is_day[j] === 1 };
 }
 
-// kWh de las placas (kwp) en una carga de hours horas desde el tramo start; ws = W/m² de cada tramo.
-// Mismos tramos y fracciones que chargeCost. Limitado a cap (la energía que necesita la carga). null si no cabe.
-export function solarKwh(ws, start, hours, kwp, firstFraction = 1, cap = Infinity) {
-  const f = start === 0 ? firstFraction : 1;
-  if (!(hours > 0 && f > 0)) return null;
-  const need = chargeSlots(hours, f);
-  if (start + need > ws.length) return null;
-  let wh = ws[start] * Math.min(f, hours);
-  for (let i = 1, left = hours - f; i < need; i++, left--) wh += ws[start + i] * Math.min(1, left);
-  return Math.min(cap, wh / 1000 * kwp * PERF);
+// kWh de las placas (kwp) que aprovecha el coche en una carga de kwh kWh desde el tramo start; ws = W/m² de cada tramo.
+// Mismos tramos que chargeGridCost: en cada tramo, como mucho lo que consume el coche en él. null si no cabe o kW/kWh no válidos.
+export function solarKwh(ws, start, kwh, kws, kwp, firstFraction = 1) {
+  if (!(kwh > 0 && firstFraction > 0 && kwp >= 0)) return null;
+  let left = kwh, sun = 0;
+  for (let i = start; left > 1e-9; i++) {
+    const k = Array.isArray(kws) ? kws[i] : kws;
+    if (i >= ws.length || !(k > 0)) return null;
+    const take = Math.min(left, k * (i === 0 ? firstFraction : 1));
+    sun += Math.min(take, ws[i] / 1000 * kwp * PERF * take / k); left -= take;
+  }
+  return sun;
 }
 
-// Inicio con más sol: { start, kwh } (empate -> el más temprano), o null.
-// hours: número o función (inicio) -> horas de esa carga (null si no cabe).
-export function bestSolarStart(ws, hours, kwp, firstFraction = 1, cap = Infinity) {
+// Inicio con más sol aprovechable: { start, kwh } (empate -> el más temprano), o null. ok(start): filtro opcional.
+export function bestSolarStart(ws, kwh, kws, kwp, firstFraction = 1, ok = () => true) {
   let best = null;
   for (let s = 0; s < ws.length; s++) {
-    const kwh = solarKwh(ws, s, typeof hours === 'function' ? hours(s) : hours, kwp, firstFraction, cap);
-    if (kwh !== null && (!best || kwh > best.kwh + 1e-12)) best = { start: s, kwh };
+    const sun = solarKwh(ws, s, kwh, kws, kwp, firstFraction);
+    if (sun !== null && ok(s) && (!best || sun > best.kwh + 1e-12)) best = { start: s, kwh: sun };
   }
   return best;
 }

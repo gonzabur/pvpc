@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { VERSION, madridNow, addDays, isValidDate, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargeCost, chargePlan, cheapestPlan, chargeGridCost, PERF, cheapestStart, fmtDuration, slotsNeeded, chargeSlots, buildUrl, toKwh, weatherIcon, slotSolar, solarKwh, bestSolarStart, dailyKwhM2, sunHours, forecastUrl, geoUrl, parse, currentIndex, stats, level, fmt } from './pvpc.js';
 
 const hours = (date, n, off, base = 100) =>
@@ -88,6 +89,23 @@ assert.deepEqual(parse(full(hoy, ref.slice(1), spotRef, spotTom), '2026-11-13', 
 assert.deepEqual(parse(full(hoy, ref, spotRef.slice(4), spotTom), '2026-11-13', '2026-11-14').estimate, []);
 assert.deepEqual(parse(full(hoy, ref, spotRef, spotTom.slice(0, 50)), '2026-11-13', '2026-11-14').estimate, []);
 assert.deepEqual(parse({ included: [{ id: '1001', attributes: { values: [...ref, ...hoy] } }] }, '2026-11-13', '2026-11-14').estimate, []);
+
+// festivos: la referencia debe ser del mismo tipo de peaje (laborable o todo valle)
+{
+  const run = (tom, days) => {  // days: { fecha: peaje en €/MWh } con spot 100
+    const pvpc = Object.entries(days).flatMap(([d, peaje]) => hours(d, 24, '+01:00', 100 + peaje).map((v) => ({ ...v, value: 100 + peaje })));
+    const spot = [...Object.keys(days), tom].flatMap((d) => quarters(d, () => 100));
+    const today = addDays(tom, -1);
+    const out = parse(full([...pvpc, ...hours(today, 24, '+01:00').filter(() => !days[today])], [], spot, []), today, tom);
+    return Math.round(out.estimate[12].price * 1000) - 100;  // peaje de la referencia usada
+  };
+  // martes festivo 8 dic: -7 (mar 1) y -1 (lun 7) son laborables -> domingo 6
+  assert.equal(run('2026-12-08', { '2026-12-01': 90, '2026-12-05': 20, '2026-12-06': 30, '2026-12-07': 80 }), 30);
+  // martes 15: -7 es festivo -> lunes 14
+  assert.equal(run('2026-12-15', { '2026-12-08': 30, '2026-12-14': 80 }), 80);
+  // día normal: sigue usando -7
+  assert.equal(run('2026-12-22', { '2026-12-15': 70, '2026-12-21': 80 }), 70);
+}
 
 // fecha de simulación y versión
 assert.ok(isValidDate('2026-11-11'));
@@ -196,7 +214,9 @@ for (const [h, k] of [[0, 2], [-1, 2], [NaN, 2], [2, 0], [2, NaN], [Infinity, 2]
 }
 
 // --- solar ---
-assert.equal(VERSION, '1.11.3');
+assert.equal(VERSION, '1.11.4');
+// el import del módulo lleva la versión: si no, tras publicar puede quedar el pvpc.js antiguo en caché
+assert.ok(readFileSync(new URL('./index.html', import.meta.url), 'utf8').includes(`./pvpc.js?v=${VERSION}`));
 assert.deepEqual([0, 1, 2, 3, 45, 48, 51, 67, 71, 77, 80, 82, 85, 86, 95, 99].map(weatherIcon),
   ['sun', 'sun', 'psun', 'cloud', 'cloud', 'cloud', 'rain', 'rain', 'cloud', 'cloud', 'rain', 'rain', 'cloud', 'cloud', 'rain', 'rain']);
 assert.ok(forecastUrl(40.48, -3.36).includes('latitude=40.48&longitude=-3.36') && geoUrl('Alcalá').includes('name=Alcal%C3%A1'));
@@ -220,14 +240,22 @@ assert.equal(slotSolar(hr, '2026-03-28', 3).day, false);
 assert.equal(slotSolar(hr, '2026-03-28', 10).day, true);
 // kWh: 3 kWp, (500 + 500) W/m² -> 1 kWh/m² x 3 x 0,8 = 2,4
 const ws = [0, 0, 500, 500, 1000, 100, 0];
-assert.ok(Math.abs(solarKwh(ws, 2, 2, 3) - 2.4) < 1e-9);
-assert.ok(Math.abs(solarKwh(ws, 4, 1.5, 1) - (1000 + 50) / 1000 * 0.8) < 1e-9);  // último tramo parcial en proporción
-assert.ok(Math.abs(solarKwh([1000, 1000], 0, 1.5, 1, 0.5) - (500 + 1000) / 1000 * 0.8) < 1e-9);  // "ahora": solo la fracción
-assert.equal(solarKwh(ws, 6, 2, 3), null);
-assert.equal(solarKwh(ws, 2, 2, 3, 1, 1), 1);  // tope = energía necesaria
-assert.deepEqual(bestSolarStart(ws, 2, 3), { start: 3, kwh: (500 + 1000) / 1000 * 3 * 0.8 });
-assert.equal(bestSolarStart(ws, 2, 3, 1, 1).start, 1);  // con tope, empate -> el más temprano
-assert.equal(bestSolarStart(ws, 9, 3), null);
+assert.ok(Math.abs(solarKwh(ws, 2, 6, 3, 3) - 2.4) < 1e-9);          // 2 tramos de 3 kWh, 1,2 de sol en cada uno
+assert.ok(Math.abs(solarKwh(ws, 4, 1.5, 1, 1) - (0.8 + 0.08 * 0.5)) < 1e-9);  // último tramo parcial en proporción
+assert.ok(Math.abs(solarKwh([1000, 1000], 0, 1.5, 1, 1, 0.5) - (0.5 + 1) * 0.8) < 1e-9);  // "ahora": solo la fracción
+assert.equal(solarKwh(ws, 6, 2, 1, 3), null);
+assert.equal(solarKwh(ws, 2, 2, 0, 3), null);
+assert.equal(solarKwh(ws, 4, 2, 1, 5), 1.4);  // tope por tramo: 1 (sobra sol) + 0,4
+assert.deepEqual(bestSolarStart(ws, 6, 3, 3), { start: 3, kwh: solarKwh(ws, 3, 6, 3, 3) });
+assert.equal(bestSolarStart(ws, 2, 1, 10).start, 2);  // con tope, empate -> el más temprano
+assert.equal(bestSolarStart(ws, 6, 3, 3, 1, (s) => s !== 3).start, 4);
+assert.equal(bestSolarStart(ws, 9, 1, 3), null);
+{ // con precio constante, el sol aprovechado es justo lo que no se paga de red
+  const p = 0.2, flat = Array(ws.length).fill(p);
+  for (const [s, kwp, f] of [[0, 3, 0.5], [2, 3, 1], [3, 20, 1]]) {
+    assert.ok(Math.abs(solarKwh(ws, s, 7, 3, kwp, f) - (7 - chargeGridCost(flat, s, 7, 3, ws, kwp, f) / p)) < 1e-9);
+  }
+}
 assert.ok(Math.abs(dailyKwhM2(20.88) - 5.8) < 1e-9);
 assert.deepEqual(sunHours('2026-11-15T07:52', '2026-11-15T17:48'), [8, 18]);
 

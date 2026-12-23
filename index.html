@@ -328,7 +328,7 @@ footer { text-align: center; margin-top: 12px; }
       <h2>¿De dónde sale esta estimación?</h2>
       <p><b>Lo que ya se conoce.</b> A las 12:00 OMIE cierra la subasta del mercado mayorista para mañana y, sobre las 13:00, publica el precio de la energía de cada hora.</p>
       <p><b>Lo que falta.</b> Ese precio todavía no es el PVPC. Faltan los peajes y cargos (más altos en horas punta, más bajos en valle y fines de semana), los servicios de ajuste del sistema y el ajuste por mercados de futuros de la tarifa regulada.</p>
-      <p><b>Cómo se estima.</b> Al precio mayorista de mañana se le suma la diferencia que hubo entre el PVPC y el mayorista a la misma hora del mismo día de la semana pasada.</p>
+      <p><b>Cómo se estima.</b> Al precio mayorista de mañana se le suma la diferencia que hubo entre el PVPC y el mayorista a la misma hora del mismo día de la semana pasada; si hay un festivo de por medio, se usa un día reciente del mismo tipo.</p>
       <p><b>Fiabilidad.</b> Orienta sobre qué horas serán baratas y caras; el precio exacto puede variar unos céntimos. Red Eléctrica publica el PVPC oficial sobre las 20:15 y esta tarjeta se actualiza sola.</p>
       <form method="dialog"><button class="btn">Cerrar</button></form>
     </div>
@@ -338,7 +338,7 @@ footer { text-align: center; margin-top: 12px; }
   </footer>
 </main>
 <script type="module">
-import { VERSION, madridNow, addDays, isValidDate, buildUrl, parse, currentIndex, stats, level, fmt, fmtNum, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargePlan, cheapestPlan, chargeGridCost, fmtDuration, chargeSlots, PERF, geoUrl, forecastUrl, ICON_ES, weatherIcon, slotSolar, bestSolarStart, dailyKwhM2, sunHours } from './pvpc.js';
+import { VERSION, madridNow, addDays, isValidDate, buildUrl, parse, currentIndex, stats, level, fmt, fmtNum, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargePlan, cheapestPlan, chargeGridCost, fmtDuration, chargeSlots, PERF, geoUrl, forecastUrl, ICON_ES, weatherIcon, slotSolar, bestSolarStart, dailyKwhM2, sunHours } from './pvpc.js?v=1.11.4';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -367,7 +367,7 @@ try {
   else casaNo = c?.dismissed === true;
 } catch {}
 let casaOpen = !casa && !casaNo;  // la tarjeta de población sale sola solo la primera vez
-let solar = null, solarKey = '', solarAt = 0;  // respuesta de la previsión (null = sin sol en pantalla)
+let solar = null, solarKey = '', solarAt = 0, solarRetry = 0;  // respuesta de la previsión (null = sin sol en pantalla)
 const solarSlot = (date, hour) => (solar ? slotSolar(solar.hourly, date, hour) : null);
 const SVG = 'http://www.w3.org/2000/svg';
 function icon(name, cls = '', deco = false) {
@@ -599,7 +599,7 @@ function updateCalc() {
   S.forEach((s, i) => { const t = el('i', null, dc(i).trim()); if (Number(s.hour) % 6 === 0 && !s.hh.includes('(2ª)')) t.append(el('b', String(Number(s.hour)))); lbl.append(t); });
   // Sol (opción C): mismo tramo que la carga más barata, pero el que más producen las placas; solo con previsión y algo de luz.
   const ws = S.map((s) => solarSlot(s.date, s.hour)?.w ?? 0);
-  const bs = solar ? bestSolarStart(ws, (s) => (plans[s] && !tooLate(s, plans[s]) ? plans[s].hours : null), $('s-kwp').valueAsNumber, frac, kwh) : null;
+  const bs = solar ? bestSolarStart(ws, kwh, kws, $('s-kwp').valueAsNumber, frac, (s) => plans[s] && !tooLate(s, plans[s])) : null;
   const tail = [lane('bolt', strip, 'p')];
   if (bs && bs.kwh > 0) {
     const nb = span(bs.start);
@@ -756,8 +756,8 @@ edLinks();
 async function loadSolar(force) {
   if (!casa || sim) return;
   const key = `${casa.lat},${casa.lon}`;
-  if (!force && solar && key === solarKey && Date.now() - solarAt < 3600e3 && solar.daily.time[0] === madridNow().date) return;
-  solarAt = Date.now();
+  if (!force && (Date.now() < solarRetry || (solar && key === solarKey && Date.now() - solarAt < 3600e3 && solar.daily.time[0] === madridNow().date))) return;
+  solarRetry = Date.now() + 10 * 60e3;  // tras un fallo, reintento en 10 min
   try {
     const res = await fetch(forecastUrl(casa.lat.toFixed(4), casa.lon.toFixed(4)), { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -766,8 +766,8 @@ async function loadSolar(force) {
     if (!casa || key !== `${casa.lat},${casa.lon}`) return;  // cambió la población mientras tanto
     solar = j;
     solarKey = key;
+    solarAt = Date.now();
   } catch {
-    solarAt = Date.now() - 50 * 60e3;  // reintento en 10 min
     if (key !== solarKey) solar = null;
   }
   if (data) render();
