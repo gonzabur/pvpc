@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VERSION, madridNow, addDays, isValidDate, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargeCost, chargePlan, cheapestPlan, chargeGridCost, PERF, cheapestStart, fmtDuration, slotsNeeded, chargeSlots, buildUrl, toKwh, weatherIcon, slotSolar, solarKwh, bestSolarStart, dailyKwhM2, sunHours, forecastUrl, geoUrl, parse, currentIndex, stats, level, fmt } from './pvpc.js';
+import { VERSION, madridNow, addDays, isValidDate, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargeCost, chargePlan, cheapestPlan, chargeGridCost, PERF, cheapestStart, fmtDuration, slotsNeeded, chargeSlots, buildUrl, toKwh, weatherIcon, slotSolar, solarKwh, bestSolarStart, dailyKwhM2, sunHours, forecastUrl, geoUrl, parse, extract, build, estimate, estimateError, spotShare, spareSun, minIndex, margin, bestStart, typical, ics, currentIndex, stats, level, fmt } from './pvpc.js';
 
 const hours = (date, n, off, base = 100) =>
   Array.from({ length: n }, (_, h) => ({
@@ -59,7 +59,7 @@ assert.equal(buildUrl('2026-11-07', '2026-11-14'),
   'https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real?start_date=2026-11-07T00:00&end_date=2026-11-14T23:59&time_trunc=hour');
 assert.equal(addDays('2026-11-14', -7), '2026-11-07');
 
-// estimador: spot de mañana + (PVPC - spot) de hace 7 días, con media horaria de cuartos
+// estimador con un solo día de referencia (sin datos para la pendiente: 1): spot de mañana + (PVPC - spot) de ese día
 const quarters = (date, f) => Array.from({ length: 96 }, (_, i) => ({
   value: f(Math.floor(i / 4), i % 4),
   datetime: `${date}T${String(Math.floor(i / 4)).padStart(2, '0')}:${String(i % 4 * 15).padStart(2, '0')}:00.000+01:00`,
@@ -97,14 +97,14 @@ assert.deepEqual(parse({ included: [{ id: '1001', attributes: { values: [...ref,
     const spot = [...Object.keys(days), tom].flatMap((d) => quarters(d, () => 100));
     const today = addDays(tom, -1);
     const out = parse(full([...pvpc, ...hours(today, 24, '+01:00').filter(() => !days[today])], [], spot, []), today, tom);
-    return Math.round(out.estimate[12].price * 1000) - 100;  // peaje de la referencia usada
+    return Math.round(out.estimate[12].price * 1000) - 100;  // peaje resultante de las referencias usadas
   };
-  // martes festivo 8 dic: -7 (mar 1) y -1 (lun 7) son laborables -> domingo 6
-  assert.equal(run('2026-12-08', { '2026-12-01': 90, '2026-12-05': 20, '2026-12-06': 30, '2026-12-07': 80 }), 30);
+  // martes festivo 8 dic: -7 (mar 1) y -1 (lun 7) son laborables -> domingo 6 y sábado 5 (pesos 50/30)
+  assert.equal(run('2026-12-08', { '2026-12-01': 90, '2026-12-05': 20, '2026-12-06': 30, '2026-12-07': 80 }), 26);
   // martes 15: -7 es festivo -> lunes 14
   assert.equal(run('2026-12-15', { '2026-12-08': 30, '2026-12-14': 80 }), 80);
-  // día normal: sigue usando -7
-  assert.equal(run('2026-12-22', { '2026-12-15': 70, '2026-12-21': 80 }), 70);
+  // día normal: los laborables más recientes, con más peso el último
+  assert.equal(run('2026-12-22', { '2026-12-15': 70, '2026-12-21': 80 }), 76);
 }
 
 // fecha de simulación y versión
@@ -214,7 +214,7 @@ for (const [h, k] of [[0, 2], [-1, 2], [NaN, 2], [2, 0], [2, NaN], [Infinity, 2]
 }
 
 // --- solar ---
-assert.equal(VERSION, '1.11.4');
+assert.equal(VERSION, '2.0.1');
 // el import del módulo lleva la versión: si no, tras publicar puede quedar el pvpc.js antiguo en caché
 assert.ok(readFileSync(new URL('./index.html', import.meta.url), 'utf8').includes(`./pvpc.js?v=${VERSION}`));
 assert.deepEqual([0, 1, 2, 3, 45, 48, 51, 67, 71, 77, 80, 82, 85, 86, 95, 99].map(weatherIcon),
@@ -280,5 +280,79 @@ assert.deepEqual(sunHours('2026-11-15T07:52', '2026-11-15T17:48'), [8, 18]);
   const sf = 0.5 * PERF * 0.5;
   assert.ok(Math.abs(chargeGridCost(pr, 0, 5, k, [500, 0, 0, 0], 1, 0.5) - (0.1 * (3.5 - sf) + 0.3 * 1.5)) < 1e-12);
   assert.equal(chargeGridCost(pr, 3, 10, k, z, 1), null);                            // no cabe
+}
+
+// Estimador con datos reales de REE (test-datos.json): formato del día, sin mirar el futuro y mejor que el método anterior
+{
+  const raw = JSON.parse(readFileSync(new URL('./test-datos.json', import.meta.url), 'utf8'));
+  const hh = (h) => String(h).padStart(2, '0');
+  const x = { p: {}, s: {} };
+  for (const [d, v] of Object.entries(raw.p)) x.p[d] = v.map((c, h) => ({ hour: hh(h), price: c / 1000, t: Date.parse(`${d}T${hh(h)}:00:00+01:00`) }));
+  for (const [d, v] of Object.entries(raw.s)) x.s[d] = Object.fromEntries(v.map((c, h) => [hh(h), c / 1000]));
+  const out = build(x, '2026-12-23', '2026-12-24');
+  assert.equal(out.estimate.length, 24);
+  assert.equal(out.estimate[23].t, Date.parse('2026-12-24T23:00:00+01:00'));
+  assert.equal(out.today[14].spot, 0.11061);
+  assert.equal(out.hist.length, 29);
+  assert.equal(out.hist[0].date, '2026-12-23');
+  assert.ok(out.error > 0 && out.error < 0.02, String(out.error));
+  const b = spotShare(x, '2026-12-24');
+  assert.ok(b > 0.3 && b < 1, String(b));
+  // el futuro no cambia la estimación de un día pasado
+  const cut = { p: Object.fromEntries(Object.entries(x.p).filter(([d]) => d < '2026-12-18')), s: Object.fromEntries(Object.entries(x.s).filter(([d]) => d <= '2026-12-18')) };
+  assert.deepEqual(estimate(cut, '2026-12-18'), estimate(x, '2026-12-18'));
+  // error medio de la última semana: nuevo frente a spot + diferencia de hace 7 días
+  const old = (d) => { const r = addDays(d, -7); return x.p[d].reduce((a, e, h) => a + Math.abs(x.s[d][hh(h)] + x.p[r][h].price - x.s[r][hh(h)] - e.price), 0) / 24; };
+  const ds = [0, 1, 2, 3, 4, 5, 6].map((n) => addDays('2026-12-23', -n));
+  const viejo = ds.reduce((a, d) => a + old(d), 0) / 7;
+  assert.ok(estimateError(x, '2026-12-23') < viejo / 2, `${estimateError(x, '2026-12-23')} / ${viejo}`);
+  assert.equal(estimateError(x, '2026-11-25'), null);  // sin historia no se inventa un error
+}
+// 'extract' + 'build' se pueden guardar como JSON y recuperar (datos guardados en el dispositivo)
+{
+  const j = full(hours('2026-11-13', 24, '+01:00'), ref, spotRef, spotTom);
+  const x = JSON.parse(JSON.stringify(extract(j)));
+  assert.deepEqual(build(x, '2026-11-13', '2026-11-14').estimate, parse(j, '2026-11-13', '2026-11-14').estimate);
+}
+// Compensación de excedentes, consumo de la casa y elección del mínimo
+{
+  const pr = [0.2, 0.2], w = [1000, 0], sun = 2 * PERF;  // 2 kWp a 1000 W/m²
+  assert.ok(Math.abs(chargeGridCost(pr, 0, 6, 3, w, 2, 1, [0.05, 0.05]) - (0.2 * (6 - sun) + 0.05 * sun)) < 1e-12);
+  assert.equal(chargeGridCost(pr, 0, 6, 3, w, 2, 1, [0, 0]), chargeGridCost(pr, 0, 6, 3, w, 2));
+  const net = spareSun([1000, 100, 0], 2, 0.4);       // 0,4 kW de casa = 250 W/m² de estas placas
+  assert.ok(Math.abs(net[0] - 750) < 1e-9);
+  assert.deepEqual(net.slice(1), [0, 0]);
+  assert.deepEqual(spareSun([500], 0, 0.4), [0]);     // sin placas
+  assert.equal(minIndex([null, 3, 1, 1]), 2);
+  assert.equal(minIndex([5, 3, 1], (i) => i < 2), 1);
+  assert.equal(minIndex([null, null]), -1);
+}
+// Recomendación: por debajo del margen (3 céntimos con impuestos o 2 %) gana lo más temprano
+{
+  assert.equal(bestStart([0.14, 0.13, 0.125]), 0);          // 1,5 céntimos no compensan
+  assert.equal(bestStart([0.20, 0.13, 0.125]), 1);
+  assert.equal(bestStart([8, 7, 6.9]), 1);                  // 2 % de 6,9 = 0,138
+  assert.equal(bestStart([8, 7, 6.9], (i) => i !== 1), 2);
+  assert.equal(bestStart([null, null]), -1);
+  assert.ok(Math.abs(margin(0.1) * TAX - 0.03) < 1e-12);
+}
+// Precio habitual: sin nada publicado de mañana; vacío si hay estimación u oficial, y en el cambio de hora
+{
+  const x = extract(full(hours('2026-11-13', 24, '+01:00'), ref, [...spotRef, ...quarters('2026-11-13', () => 100)], []));
+  const o = build(x, '2026-11-13', '2026-11-16');           // lunes: solo cuenta el viernes 13, no el sábado 7
+  assert.deepEqual(o.estimate, []);
+  assert.equal(o.typical.length, 24);
+  assert.ok(Math.abs(o.typical[5].price - x.p['2026-11-13'][5].price) < 1e-12);
+  assert.equal(o.typical[0].t, Date.parse('2026-11-16T00:00:00+01:00'));
+  assert.deepEqual(typical(x, '2026-10-25'), []);
+  assert.deepEqual(est.typical, []);
+}
+// Calendario: horas en UTC, texto escapado y líneas CRLF
+{
+  const c = ics({ title: 'Lavadora, 2 h', start: Date.parse('2026-12-23T14:00:00+01:00'), end: Date.parse('2026-12-23T16:00:00+01:00') });
+  assert.match(c, /DTSTART:20261223T130000Z\r\n/);
+  assert.match(c, /DTEND:20261223T150000Z\r\n/);
+  assert.match(c, /SUMMARY:Lavadora\\, 2 h\r\n/);
+  assert.ok(c.endsWith('END:VCALENDAR\r\n'));
 }
 console.log('OK: todas las comprobaciones pasan');
