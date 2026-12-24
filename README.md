@@ -10,7 +10,7 @@ Web publicada: https://gonzabur.github.io/pvpc/
 - Se piden 28 días de una vez: sirven para la estimación, para medir su error y para «Últimos 28 días». Los últimos datos se guardan en `localStorage` (`pvpc-datos`): la app abre al instante y avisa si REE no responde.
 - Mañana: oficial sobre las 20:15; antes, estimación (`estimate`): PVPC de los 3 últimos días del mismo tipo (pesos 50/30/20) + cambio del spot × `spotShare` (parte del spot que llega al PVPC, por regresión de 21 días). Error medio medido con datos de REE: 1,4 cént/kWh en ago-nov 2026 y 0,8 en diciembre, frente a 2,2 y 2,1 del método anterior (spot + diferencia de hace 7 días). La web enseña el error de los últimos 7 días.
 - Gráfico de hoy y mañana: se recorre con el dedo, el ratón o las flechas. «Sin imp. / Con imp.» cambia todos los precios (`pvpc-impuestos`).
-- «¿Cuándo lo pongo?»: hora más barata para cada aparato dentro del horario elegido; duración y consumo editables (`pvpc-aparatos`, valores de partida en `APPS`). La franja puede cruzar la medianoche.
+- «¿Cuándo lo pongo?» (tarjeta plegable, abierta de partida): hora más barata para cada aparato dentro del horario elegido; duración y consumo editables (`pvpc-aparatos`, valores de partida en `APPS`). La franja puede cruzar la medianoche.
 - Recomendaciones (`bestStart`): por menos de 3 céntimos o del 2 % no se manda esperar. Antes de las 13:00 el coche se compara con el precio habitual (`typical`) y, si suele salir más barato, aconseja esperar a los precios de mañana.
 - Simulación de otro día: `?fecha=AAAA-MM-DD`.
 - Subir `VERSION` en `pvpc.js` (se ve en el pie) en cada cambio publicado, y con ella el `?v=` del import de `pvpc.js` en `index.html` (evita mezclar versiones en caché).

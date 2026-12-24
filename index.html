@@ -269,7 +269,7 @@ details.calc, details.sol, details.hist { margin-top: 12px; padding: 10px 12px; 
 .btn:disabled { opacity: .5; cursor: default; }
 .sl label small { display: block; font-size: .7rem; line-height: 1.2; color: var(--muted); font-weight: 400; }
 .chk { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .875rem; }
-.calc summary, .sol summary, .hist summary { min-height: 28px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.plan summary, .calc summary, .sol summary, .hist summary { min-height: 28px; font-size: 1rem; font-weight: 700; cursor: pointer; }
 .mini { float: right; display: inline-flex; align-items: center; line-height: 1.75rem; gap: 4px; font-size: .8rem; font-weight: 400; color: var(--muted); }
 .mini .ic { width: 16px; height: 16px; }
 .lnk { padding: 4px 0; border: 0; background: none; color: var(--accent-t); text-decoration: underline; text-align: right; }
@@ -351,10 +351,12 @@ footer { text-align: center; margin-top: 12px; }
       <div id="tips" class="tips"></div>
     </section>
     <section id="plan" class="plan">
-      <div class="ph2"><h2>¿Cuándo lo pongo?</h2>
+      <details id="plan-d" open><summary>¿Cuándo lo pongo?</summary>
+      <div class="ph2">
         <span class="rng"><label for="p-de">de</label><select id="p-de"></select><label for="p-a">a</label><select id="p-a"></select></span></div>
       <div id="plan-rows"></div>
       <p id="plan-nota" class="muted" style="margin-top: 6px"></p>
+      </details>
     </section>
     <div class="cards">
       <section id="hoy"></section>
@@ -438,7 +440,7 @@ footer { text-align: center; margin-top: 12px; }
   </footer>
 </main>
 <script type="module">
-import { VERSION, madridNow, addDays, isValidDate, buildUrl, extract, build, currentIndex, stats, level, fmtNum, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargePlan, chargeGridCost, fmtDuration, chargeSlots, PERF, geoUrl, forecastUrl, ICON_ES, weatherIcon, slotSolar, solarKwh, bestSolarStart, spareSun, minIndex, margin, bestStart, ics, dailyKwhM2, sunHours } from './pvpc.js?v=2.0.1';
+import { VERSION, madridNow, addDays, isValidDate, buildUrl, extract, build, currentIndex, stats, level, fmtNum, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargePlan, chargeGridCost, fmtDuration, chargeSlots, PERF, geoUrl, forecastUrl, ICON_ES, weatherIcon, slotSolar, solarKwh, bestSolarStart, spareSun, minIndex, margin, bestStart, ics, dailyKwhM2, sunHours } from './pvpc.js?v=2.0.2';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -816,6 +818,9 @@ $('heat').onkeydown = (e) => {
   heatPick(xs[k < 0 ? 0 : k + step]);
 };
 // Tarjetas plegables: se recuerda cuáles estaban abiertas.
+// «¿Cuándo lo pongo?» sale abierta de partida, por eso guarda aparte si se cerró.
+if (get('pvpc-plan-cerrado', false) === true) $('plan-d').open = false;
+$('plan-d').addEventListener('toggle', () => put('pvpc-plan-cerrado', !$('plan-d').open));
 {
   const ids = ['coche', 'sol', 'hist'], open = get('pvpc-abiertas', []);
   for (const id of ids) {
