@@ -214,7 +214,7 @@ for (const [h, k] of [[0, 2], [-1, 2], [NaN, 2], [2, 0], [2, NaN], [Infinity, 2]
 }
 
 // --- solar ---
-assert.equal(VERSION, '2.0.2');
+assert.equal(VERSION, '2.1.0');
 // el import del módulo lleva la versión: si no, tras publicar puede quedar el pvpc.js antiguo en caché
 assert.ok(readFileSync(new URL('./index.html', import.meta.url), 'utf8').includes(`./pvpc.js?v=${VERSION}`));
 assert.deepEqual([0, 1, 2, 3, 45, 48, 51, 67, 71, 77, 80, 82, 85, 86, 95, 99].map(weatherIcon),

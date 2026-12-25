@@ -85,45 +85,30 @@ section { background: var(--card); border: 1px solid var(--line); border-radius:
 .medio { --c: var(--medio); --t: var(--medio-t); }
 .caro { --c: var(--caro); --t: var(--caro-t); }
 .hero { margin-bottom: 8px; padding: 12px; }
-.imp label { min-height: 40px !important; }
 /* Zona de toque de 44 px o más sin cambiar el tamaño visible. */
 .pill, .lnk, .tema-btn { position: relative; } .pill::after, .lnk::after, .tema-btn::after { content: ''; position: absolute; inset: -8px -6px; }
 .back { flex: none; height: 42px; padding: 0 14px; border: 1px solid var(--fg); border-radius: 999px; background: var(--fg); color: var(--card); font-size: .8rem; font-weight: 700; }
 #h-when.sel { color: var(--fg); font-weight: 700; }
 .best-out.wait { background: color-mix(in srgb, var(--medio) 16%, transparent); }
-.hero .top2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hero .top2 { min-height: 42px; /* sitio del botón: nada se mueve bajo el dedo */ display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hero .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .now { font-size: clamp(1.8rem, 9vw, 2.6rem); font-weight: 700; line-height: 1.2; }
 .badge { border: 1px solid var(--c, var(--muted)); color: var(--t, inherit); border-radius: 999px; padding: 0 6px; font-size: .6875rem; font-weight: 700; white-space: nowrap; }
 .now { font-variant-numeric: tabular-nums; } .now small { font-size: .45em; font-weight: 400; color: var(--muted); }
-.imp { flex: none; white-space: nowrap; font-size: .75rem; }
-/* Gráfico de hoy y mañana: una barra por hora; se recorre con el dedo, el ratón o las flechas y la cifra grande cambia. */
-.chart { position: relative; margin-top: 10px; border-radius: 6px; cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+/* Franja de hoy y mañana: una casilla por hora; se recorre con el dedo, el ratón o las flechas y la cifra grande cambia. */
+.chart { margin-top: 2px; padding-top: 10px; border-radius: 6px; cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.plot { position: relative; display: flex; align-items: flex-end; gap: 1px; height: 132px; padding-top: 10px; }
-.plot > i, .axis > i, .per > i { flex: 1; min-width: 0; font-style: normal; }
-.plot > i { position: relative; height: 100%; display: flex; align-items: flex-end; }
-.plot > i::before { content: ''; width: 100%; height: var(--h); min-height: 2px; border-radius: 3px 3px 0 0; background: var(--c); }
-.plot > i.past::before { opacity: .35; }
-.plot > i.est::before { background: repeating-linear-gradient(135deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 45%, var(--card)) 3px 5px); }
-.plot > i.on { background: color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 3px 3px 0 0; }
-.plot > i.on::before { opacity: 1; }
-.plot > i.cur::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--h) + 2px); transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--fg); border-bottom: 0; }
+.plot, .axis { display: flex; gap: 1px; }
+.plot > i, .axis > i { flex: 1; min-width: 0; position: relative; font-style: normal; }
+.plot > i { height: 18px; border-radius: 2px; background: var(--c); }
+.plot > i.past { opacity: .35; }
+.plot > i.on { opacity: 1; outline: 2px solid var(--fg); z-index: 1; }
+.plot > i.cur::after { content: ''; position: absolute; left: 50%; top: -6px; transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--fg); border-bottom: 0; }
 .chart .d0 { margin-left: 5px; }
-.mean { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--fg); opacity: .55; pointer-events: none; }
-.meanlab { margin-top: 4px; font-size: .7rem; }
-.meanlab::before { content: ''; display: inline-block; width: 14px; margin-right: 5px; vertical-align: 3px; border-top: 1px dashed var(--fg); }
-.per { display: flex; gap: 1px; height: 4px; margin-top: 2px; }
-.per .z-valle { background: rgb(0 160 210); } .per .z-llano { background: rgb(105 122 235); } .per .z-punta { background: rgb(240 90 120); }
-.axis { display: flex; gap: 1px; height: 2.6em; font-size: .7rem; color: var(--muted); }
-.axis > i { position: relative; } .axis b, .axis em { position: absolute; left: 0; font-style: normal; font-weight: 400; white-space: nowrap; }
-.axis b { top: 2px; } .axis em { top: 1.35em; font-weight: 700; color: var(--fg); }
-.tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.tip { display: block; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--fg); text-align: left; font-size: .8rem; line-height: 1.35; }
-.tip b { display: block; font-size: .95rem; } .tip span { color: var(--t); font-weight: 700; }
+.axis { height: 1.7em; font-size: .75rem; color: var(--muted); }
+.axis em { position: absolute; left: 0; top: 3px; font-style: normal; white-space: nowrap; }
 .aviso { margin-bottom: 8px; padding: 8px 12px; border-left: 3px solid var(--medio); background: var(--card); border-radius: 0 8px 8px 0; font-size: .8rem; }
 /* Aparatos: ahora / hoy / mañana en columnas; la más barata, resaltada. */
-.plan { margin-bottom: 8px; padding: 12px; }
 .plan .ph2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; }
 .plan .rng { display: flex; align-items: center; gap: 4px; font-size: .8rem; color: var(--muted); }
 .plan select { min-height: 40px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; font-size: 16px; }
@@ -137,10 +122,12 @@ section { background: var(--card); border: 1px solid var(--line); border-radius:
 .calb { padding: 5px 12px; font-size: .8rem; }
 .best-out { padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--barato) 15%, transparent); }
 .best-out .big { font-size: 1.15rem; font-weight: 700; line-height: 1.3; } .best-out .calb { margin-top: 8px; background: none; border-color: var(--muted); }
-/* Producción por hora de las placas; la línea es lo que gasta la casa. */
-.prod { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 44px; margin-top: 6px; border-bottom: 1px solid var(--line); }
-.prod i { flex: 1; min-width: 0; height: var(--h); border-radius: 2px 2px 0 0; background: var(--sun); }
-.prod u { position: absolute; left: 0; right: 0; bottom: var(--b); border-top: 1px dashed var(--fg); }
+/* Sol por hora, hoy y mañana lado a lado; si con tantas horas de sol no caben los iconos (verano, móvil), uno debajo del otro. */
+.suns { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(130px, var(--n) * 13px), 1fr)); gap: 14px; margin: 6px 0 10px; }
+.suns p { color: var(--muted); font-size: .8rem; }
+.prod { display: flex; gap: 1px; margin-top: 6px; border-bottom: 1px solid var(--line); }
+.prod span { flex: 1; min-width: 0; } .prod .ic { display: block; width: min(100%, 18px); height: 18px; margin: 0 auto 2px; }
+.prod div { display: flex; align-items: flex-end; height: 64px; } .prod i { flex: 1; height: var(--h); border-radius: 2px 2px 0 0; background: var(--sun); }
 .pax { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); }
 /* Mapa de los últimos 28 días: un solo tono, más intenso = más caro. */
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 8px 0 12px; }
@@ -163,9 +150,6 @@ section { background: var(--card); border: 1px solid var(--line); border-radius:
 .pill { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; padding: 0 5px 0 6px; border: 1px solid var(--muted); border-radius: 999px; background: none; color: var(--fg); font-size: .6875rem; font-weight: 700; white-space: nowrap; }
 .pill i { display: grid; place-items: center; width: 12px; height: 12px; border: 1px solid currentColor; border-radius: 50%; font-size: .5625rem; font-style: normal; line-height: 1; }
 .sum { margin: 6px 0 8px; font-size: .75rem; }
-.stat { margin-top: 2px; }
-.stat span { display: block; color: var(--muted); }
-.stat b { display: block; white-space: nowrap; }
 a { color: inherit; }
 ol.bars { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; font-size: .75rem; }
 ol.bars li { display: grid; grid-template-columns: 1em auto minmax(0, 1fr) auto; gap: 4px; align-items: center; height: 22px; padding: 0 var(--lp); position: relative; isolation: isolate; white-space: nowrap; }
@@ -178,23 +162,13 @@ ol.bars li { display: grid; grid-template-columns: 1em auto minmax(0, 1fr) auto;
 ol.bars.sol li { grid-template-columns: 1em auto 1.1em minmax(0, 1fr) auto; }
 @supports (grid-template-columns: subgrid) { ol.bars.sol li { grid-template-columns: subgrid; } }
 .ic { width: 1.1em; height: 1.1em; flex: none; }
-.ic.big { width: 34px; height: 34px; }
 .ic-sun { color: var(--sun); } .ic-psun, .ic-cloud { color: var(--cl); } .ic-rain { color: var(--rn); }
-/* Zonas de peaje 2.0TD: un cuadro por tramo consecutivo, dibujado con ::before (no cambia la altura de las filas); el hueco de 2px es solo visual. */
-.z-valle { --zb: rgb(0 160 210 / .15); --zl: rgb(0 160 210 / .32); }
-.z-llano { --zb: rgb(80 100 235 / .15); --zl: rgb(80 100 235 / .32); }
-.z-punta { --zb: rgb(240 90 120 / .15); --zl: rgb(240 90 120 / .32); }
-ol.bars li::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--zb); border: solid var(--zl); border-width: 0 1px; }
-ol.bars li.zs::before { top: 1px; border-top-width: 1px; border-radius: 6px 6px 0 0; }
-ol.bars li.ze::before { bottom: 1px; border-bottom-width: 1px; border-radius: 0 0 6px 6px; }
-ol.bars li.zs.ze::before { border-radius: 6px; }
 ol.bars li.now-row::after { content: ''; position: absolute; inset: 1px 2px; z-index: -1; border-radius: 5px; background: color-mix(in srgb, var(--fg) 12%, transparent); }
 .tri { text-align: center; line-height: 1; }
 .t-min { color: var(--barato-t); } .t-max { color: var(--caro-t); }
 .track { height: 12px; }
 .bar { height: 100%; border-radius: 3px; min-width: 2px; background: var(--c); }
 .val { text-align: right; color: var(--t); }
-.sw { display: inline-block; width: 1.4em; height: .9em; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--zl); border-radius: 3px; background: var(--zb); }
 .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 4px; }
 .dot { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: 4px; background: var(--c); }
 #estado { text-align: center; padding: 16px; }
@@ -206,7 +180,7 @@ button { font: inherit; cursor: pointer; }
 #info h2 { font-size: 1.1rem; margin-bottom: 10px; }
 #info p { margin-bottom: 10px; font-size: .95rem; line-height: 1.45; }
 #info form { text-align: right; }
-details.calc, details.sol, details.hist { margin-top: 12px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+details.plan, details.calc, details.sol, details.hist { margin-top: 12px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 /* Filas compactas en una línea: etiqueta | control | valor (columnas fijas para que todo quede alineado). */
 .calc, .sol { --lab: 84px; --val: 4.6em; }
 .calc .f, .sl { display: grid; align-items: center; column-gap: 8px; margin-top: 6px; font-size: .875rem; }
@@ -281,9 +255,6 @@ details.calc, details.sol, details.hist { margin-top: 12px; padding: 10px 12px; 
 .ok { grid-column: 3; grid-row: 2; justify-self: end; margin-top: 2px; padding: 3px 10px; border: 1px solid var(--fg); border-radius: 999px; background: var(--fg); color: var(--card); font-size: .8rem; font-weight: 700; }
 .ok-line { grid-column: 1 / -1; justify-self: end; margin: 4px 0; }
 #sl-p2:not([hidden]) ~ .ok-line { display: none; }
-.day { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.day p, .sol .k { color: var(--muted); } .day p { font-size: .75rem; }
-.sep { border-top: 1px solid var(--line); margin: 8px 0; }
 .sunb { display: flex; gap: 1px; height: 8px; margin-top: 2px; }
 .sunb i { flex: 1; min-width: 0; border-radius: 2px; background: var(--line); }
 .sunb i.sb { outline: 2px solid var(--fg); outline-offset: -1px; }
@@ -298,16 +269,14 @@ footer { text-align: center; margin-top: 12px; }
   section { padding: 16px; }
   .muted, .sum, ol.bars { font-size: .9rem; }
   .badge { font-size: .75rem; }
-  .hero, .plan { margin-bottom: 16px; padding: 16px; }
-  .plot { height: 180px; }
+  .hero { margin-bottom: 16px; padding: 16px; }
+  .plot > i { height: 24px; }
   .ed { --lab: 140px; }
   .heat { gap: 2px; } .heat i { height: 18px; }
   .cards { column-gap: 16px; }
   .sum { margin: 8px 0 12px; }
   ol.bars { column-gap: 10px; }
   ol.bars li { height: 28px; gap: 10px; }
-  .stat { display: flex; justify-content: space-between; gap: 0 4px; margin: 0; }
-  .stat span { display: inline; color: inherit; }
   .track { height: 16px; }
   .calc, .sol { --lab: 140px; }
   .stops { height: 2.6em; }
@@ -317,7 +286,6 @@ footer { text-align: center; margin-top: 12px; }
   .stops span:nth-child(even)::before { top: -1.2em; height: calc(1.2em + 5px); }
   .stops-txt { display: none; }
 }
-@media (max-width: 359px) { .tip { padding: 6px 8px; font-size: .7rem; } .tip b { font-size: .82rem; } }
 @media (min-width: 360px) and (max-width: 699px) { .calc, .sol { --lab: 96px; } }
 </style>
 </head>
@@ -343,20 +311,9 @@ footer { text-align: center; margin-top: 12px; }
     <p id="off" class="aviso" role="status" hidden></p>
     <section id="ahora" class="hero">
       <div class="top2"><p id="h-when" class="muted"></p>
-        <button type="button" id="h-back" class="back" hidden>Volver a ahora</button>
-        <span id="h-imp" class="seg imp" role="radiogroup" aria-label="Cómo ver los precios"><label><input type="radio" name="imp" value="0" checked>Sin imp.</label><label><input type="radio" name="imp" value="1">Con imp.</label></span></div>
+        <button type="button" id="h-back" class="back" hidden>Volver a ahora</button></div>
       <div class="row"><p id="h-price" class="now"></p><span id="h-lv" class="badge"></span></div>
       <div id="chart" class="chart" role="slider" tabindex="0" aria-label="Precio por horas de hoy y mañana" aria-valuemin="0"></div>
-      <p id="h-mean" class="meanlab muted"></p>
-      <div id="tips" class="tips"></div>
-    </section>
-    <section id="plan" class="plan">
-      <details id="plan-d" open><summary>¿Cuándo lo pongo?</summary>
-      <div class="ph2">
-        <span class="rng"><label for="p-de">de</label><select id="p-de"></select><label for="p-a">a</label><select id="p-a"></select></span></div>
-      <div id="plan-rows"></div>
-      <p id="plan-nota" class="muted" style="margin-top: 6px"></p>
-      </details>
     </section>
     <div class="cards">
       <section id="hoy"></section>
@@ -365,9 +322,15 @@ footer { text-align: center; margin-top: 12px; }
     <p class="legend muted">
       <span><i class="dot barato"></i>barato</span><span><i class="dot medio"></i>medio</span><span><i class="dot caro"></i>caro</span>
       <span><b class="t-min">▼</b> más barata</span><span><b class="t-max">▲</b> más cara</span>
-      <span>peajes 2.0TD:</span><span><i class="sw z-valle"></i>Valle</span><span><i class="sw z-llano"></i>Llano</span><span><i class="sw z-punta"></i>Punta</span>
     </p>
     <p id="nota" class="muted" hidden>Mañana es una estimación a partir del mercado mayorista; el precio oficial se publica sobre las 20:15.</p>
+    <details id="plan" class="plan">
+      <summary>¿Cuándo lo pongo?<span id="plan-mini" class="mini"></span></summary>
+      <div class="ph2">
+        <span class="rng"><label for="p-de">de</label><select id="p-de"></select><label for="p-a">a</label><select id="p-a"></select></span></div>
+      <div id="plan-rows"></div>
+      <p id="plan-nota" class="muted" style="margin-top: 6px"></p>
+    </details>
     <details class="calc" id="coche">
       <summary>Calcular carga del coche</summary>
       <form id="calc">
@@ -409,7 +372,7 @@ footer { text-align: center; margin-top: 12px; }
       <summary>Sol para tus placas<span id="sol-mini" class="mini"></span></summary>
       <button type="button" id="sol-set" class="btn" hidden>Poner mi población</button>
       <div id="sol-data" hidden>
-        <div id="sol-rows"></div>
+        <div id="sol-rows" class="suns"></div>
         <div class="sl" data-ed="kwp"><label for="s-kwp">Tus placas</label><output for="s-kwp" id="o-kwp"></output><input id="s-kwp" type="range" min="0" max="10" step="0.1" value="3"><button type="button" class="lnk ed-n"></button><button type="button" class="ok ed-c">OK</button></div>
         <div class="sl" data-ed="casa"><label for="s-casa">Gasta la casa<small>sin coche</small></label><output for="s-casa" id="o-casa"></output><input id="s-casa" type="range" min="0" max="3" step="0.1" value="0.4"><button type="button" class="lnk ed-n"></button><button type="button" class="ok ed-c">OK</button></div>
         <label class="chk"><input type="checkbox" id="s-comp" checked>Me compensan los excedentes</label>
@@ -440,7 +403,7 @@ footer { text-align: center; margin-top: 12px; }
   </footer>
 </main>
 <script type="module">
-import { VERSION, madridNow, addDays, isValidDate, buildUrl, extract, build, currentIndex, stats, level, fmtNum, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargePlan, chargeGridCost, fmtDuration, chargeSlots, PERF, geoUrl, forecastUrl, ICON_ES, weatherIcon, slotSolar, solarKwh, bestSolarStart, spareSun, minIndex, margin, bestStart, ics, dailyKwhM2, sunHours } from './pvpc.js?v=2.0.2';
+import { VERSION, madridNow, addDays, isValidDate, buildUrl, extract, build, currentIndex, stats, level, fmtNum, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargePlan, chargeGridCost, fmtDuration, chargeSlots, PERF, geoUrl, forecastUrl, ICON_ES, weatherIcon, slotSolar, solarKwh, bestSolarStart, spareSun, minIndex, margin, bestStart, ics, dailyKwhM2 } from './pvpc.js?v=2.1.0';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -461,9 +424,7 @@ const dec = (x, n) => x.toFixed(n).replace('.', ',');
 // Preferencias sueltas en localStorage (JSON); almacenamiento bloqueado o dato corrupto: valor por defecto.
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let conImp = get('pvpc-impuestos', false) === true;
-const pn = (p) => fmtNum(p * (conImp ? TAX : 1));  // precio en pantalla, con o sin impuestos
-const unidad = () => '€/kWh' + (conImp ? ' con imp.' : '');
+const pn = (p) => fmtNum(p * TAX);  // precio en pantalla: siempre con impuestos
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 const kwhTxt = (x) => dec(x, x < 10 ? 1 : 0);
 
@@ -509,7 +470,7 @@ function dayBlock(title, date, day, nowIdx, approx) {
     pill.onclick = () => $('info').showModal();
     head.append(pill);
   }
-  frag.append(el('p', fmtDate(date) + (day.length ? ' · ' + unidad() : ''), 'muted'), head);
+  frag.append(el('p', fmtDate(date) + (day.length ? ' · €/kWh' : ''), 'muted'), head);
   if (!day.length) {
     const oficial = 'Los precios oficiales del PVPC se publican sobre las 20:15.';
     frag.append(el('p', sim ? oficial : madridNow().hour < 13
@@ -520,25 +481,13 @@ function dayBlock(title, date, day, nowIdx, approx) {
 
   const s = stats(day);
   const n = (p) => (approx ? '≈ ' : '') + pn(p);
-  const stat = (label, value) => {
-    const d = el('div', null, 'stat');
-    d.append(el('span', label), el('b', value));
-    return d;
-  };
-  const sum = el('div', null, 'sum');
-  sum.append(
-    stat('Media', n(s.avg)),
-    stat('Más barata', `${fmtRange(day[s.minI].hour)} · ${n(s.min)}`),
-    stat('Más cara', `${fmtRange(day[s.maxI].hour)} · ${n(s.max)}`),
-  );
-
-  const per = day.map((e) => period(date, e.hour));
+  const sum = el('p', `media ${n(s.avg)}`, 'sum muted');
   const sl = day.map((e) => solarSlot(date, e.hour));
   const hasSol = sl.some(Boolean);  // columna de iconos solo con previsión de ese día
   const ol = el('ol', null, 'bars' + (hasSol ? ' sol' : ''));
   day.forEach((e, i) => {
     const lv = level(e.price, s);
-    const li = el('li', null, `z-${per[i]}${per[i - 1] !== per[i] ? ' zs' : ''}${per[i + 1] !== per[i] ? ' ze' : ''}${i === nowIdx ? ' now-row' : ''}`);
+    const li = el('li', null, i === nowIdx ? 'now-row' : null);
     const track = el('div', null, 'track');
     const bar = el('div', null, 'bar ' + lv);
     bar.style.width = Math.min(100, Math.max(0, s.max > 0 ? e.price / s.max * 100 : 0)) + '%';
@@ -565,9 +514,9 @@ function render() {
   $('manana').replaceChildren(dayBlock('Mañana', addDays(loadedDate, 1), dia, -1, !oficial && dia.length > 0));
   $('nota').hidden = oficial || !dia.length;
   if (data.error !== null) {
-    const e = `±${dec(data.error * 100, 1)} cént/kWh`;
+    const e = `±${dec(data.error * TAX * 100, 1)} cént/kWh`;
     $('nota').textContent = `Mañana es una estimación: en los últimos 7 días este cálculo se ha desviado ${e} de media. El precio oficial se publica sobre las 20:15.`;
-    $('info-err').textContent = `Aplicado a los últimos 7 días, este cálculo se ha desviado ${e} de media del precio oficial (sin impuestos).`;
+    $('info-err').textContent = `Aplicado a los últimos 7 días, este cálculo se ha desviado ${e} de media del precio oficial.`;
   }
   renderHero();
   renderHist();
@@ -579,10 +528,6 @@ function render() {
 let C = [], sel = null;  // horas del gráfico y la elegida (instante, para que no salte al repintar); null = la actual
 // Los 28 días anteriores a hoy (o los que haya): la misma base para todas las medias de la página.
 const pastDays = () => data.hist.filter((d) => d.date < loadedDate).slice(0, 28);
-function pastMean() {
-  const p = pastDays().flatMap((d) => d.day.map((e) => e.price));
-  return p.length >= 24 * 7 ? p.reduce((a, b) => a + b) / p.length : null;
-}
 function renderHero() {
   C = [];
   const add = (day, word, date, est) => {
@@ -591,47 +536,16 @@ function renderHero() {
   };
   add(data.today, 'hoy', loadedDate, false);
   add(data.tomorrow.length ? data.tomorrow : data.estimate, 'mañana', addDays(loadedDate, 1), !data.tomorrow.length);
-  const mean = pastMean(), days = pastDays().length;
-  const top = Math.max(mean ?? 0, ...C.map((e) => e.price)) || 1;
   const cells = (cls, f) => { const d = el('div', null, cls); C.forEach((e, i) => { const x = el('i', null, i && e.date !== C[i - 1].date ? 'd0' : ''); f(x, e, i); d.append(x); }); return d; };
   const plot = cells('plot', (x, e, i) => {
-    x.className += ` ${e.lv}${e.past ? ' past' : ''}${e.est ? ' est' : ''}${!sim && i === lastIdx ? ' cur' : ''}`;
-    x.style.setProperty('--h', Math.max(0, e.price / top * 100) + '%');
+    x.className += ` ${e.lv}${e.past ? ' past' : ''}${!sim && i === lastIdx ? ' cur' : ''}`;
   });
-  if (mean) { const m = el('div', null, 'mean'); m.style.bottom = `calc((100% - 10px) * ${mean / top})`; plot.append(m); }
-  const per = cells('per', (x, e) => { x.className += ' z-' + period(e.date, e.hour); });
   const axis = cells('axis', (x, e, i) => {
-    if (Number(e.hour) % 6 === 0) x.append(el('b', String(Number(e.hour))));
-    if (!i || e.date !== C[i - 1].date) x.append(el('em', `${cap(e.word)}, ${fmtDate(e.date)}${e.est ? ' ≈' : ''}`));
+    if (!i || e.date !== C[i - 1].date) x.append(el('em', cap(e.word) + (e.est ? ' ≈' : '')));
   });
-  per.setAttribute('aria-hidden', 'true'); axis.setAttribute('aria-hidden', 'true');
-  $('chart').replaceChildren(plot, per, axis);
+  axis.setAttribute('aria-hidden', 'true');
+  $('chart').replaceChildren(plot, axis);
   $('chart').setAttribute('aria-valuemax', C.length - 1);
-  const pct = mean ? Math.round((stats(data.today).avg / mean - 1) * 100) : 0;
-  $('h-mean').hidden = !mean;
-  if (mean) $('h-mean').textContent = `media de ${days} días: ${pn(mean)} · hoy, ${Math.abs(pct) < 3 ? 'parecido' : `un ${Math.abs(pct)} % más ${pct > 0 ? 'caro' : 'barato'}`}`;
-  // Mejor y peor tramo de las próximas 24 h (o de lo que haya). Dentro de 1 céntimo se da por igual y gana lo más temprano:
-  // no se manda esperar por una diferencia menor que el error de la estimación.
-  const next = C.filter((e) => !e.past).slice(0, 24), tol = 0.01;
-  const { min, max } = stats(next);
-  const run = (good) => {
-    const a = next.findIndex(good);
-    let b = a;
-    while (next[b + 1]?.date === next[a].date && good(next[b + 1])) b++;
-    return next.slice(a, b + 1);
-  };
-  const tip = (r, title, cls, worst) => {
-    const b = el('button', null, 'tip ' + cls), e = r[0], isNow = !sim && e === C[lastIdx], z = Number(r.at(-1).hour) + 1;
-    const x = r.reduce((p, q) => ((worst ? q.price > p.price : q.price < p.price) ? q : p));
-    b.type = 'button';
-    b.append(title, el('b', isNow ? (r.length > 1 ? `Ahora, hasta las ${z} h` : 'Ahora') : `${cap(e.word)} ${Number(e.hour)}–${z} h`),
-      el('span', (r.length > 1 ? (worst ? 'hasta ' : 'desde ') : '') + (x.est ? '≈ ' : '') + pn(x.price)));
-    b.onclick = () => (sel === x.t ? setSel(null) : setSel(x.t, true));
-    return b;
-  };
-  const when = sim ? '' : next.length === 24 ? ' en 24 h' : ' de hoy';
-  $('tips').hidden = next.length < 3;
-  if (next.length >= 3) $('tips').replaceChildren(tip(run((e) => e.price <= min + tol), '▼ Lo mejor' + when, 'barato', false), tip(run((e) => e.price >= max - tol), '▲ Lo peor' + when, 'caro', true));
   if (!sim && lastIdx >= 0) document.title = `${pn(data.today[lastIdx].price)} €/kWh ahora · PVPC`;
   readHero();
 }
@@ -649,10 +563,8 @@ function readHero() {
   const now = !sim && i === lastIdx;
   $('h-when').textContent = `${now ? 'Ahora' : cap(e.word)} · ${Number(e.hour)}–${Number(e.hour) + 1} h · ${period(e.date, e.hour)}`;
   $('h-when').classList.toggle('sel', k >= 0 && !now);
-  const back = !sim && k >= 0 && !now;  // el botón ocupa el sitio del selector de impuestos: nada se mueve bajo el dedo
-  $('h-back').hidden = !back;
-  $('h-imp').hidden = back;
-  $('h-price').replaceChildren((e.est ? '≈ ' : '') + pn(e.price), el('small', ' ' + unidad()));
+  $('h-back').hidden = sim || k < 0 || now;
+  $('h-price').replaceChildren((e.est ? '≈ ' : '') + pn(e.price), el('small', ' €/kWh con imp.'));
   $('h-lv').textContent = cap(e.lv);
   $('h-lv').className = 'badge ' + e.lv;
   [...$('chart').querySelectorAll('.plot > i')].forEach((x, n) => x.classList.toggle('on', k >= 0 && n === i));
@@ -683,11 +595,6 @@ $('chart').onkeydown = (ev) => {
   ev.preventDefault();
   setSel(ev.key === 'Escape' ? null : C[Math.min(C.length - 1, Math.max(0, to))].t);
 };
-for (const r of document.querySelectorAll('[name=imp]')) {
-  r.checked = (r.value === '1') === conImp;
-  r.onchange = () => { conImp = r.value === '1'; put('pvpc-impuestos', conImp); if (data) render(); };
-}
-
 // --- Aparatos de casa: valores típicos, editables ---
 const APPS = [['lav', 'Lavadora', 2, 0.8], ['vaj', 'Lavavajillas', 2.5, 1], ['sec', 'Secadora', 2, 2], ['hor', 'Horno', 1, 1.2]];
 const PLAN_KEY = 'pvpc-aparatos', plan = { de: 8, a: 23, v: {}, ...get(PLAN_KEY, {}) };
@@ -726,6 +633,7 @@ function renderPlan() {
   const { S, live, frac, nowMs, sunOn, ws, costs, t0 } = context(), man = addDays(loadedDate, 1);
   const set = (n, t) => { if (n.textContent !== t) n.textContent = t; };
   let est = false;
+  const wins = [0, 0, 0];  // aparatos a los que les conviene ahora, hoy o mañana
   for (const { name, v, sub, cells, cal } of planRows) {
     set(sub, `${fmtDuration(v.h).replace(' 0 min', '')} · ${dec(v.e, 1)} kWh`);
     const c = costs(v.e, v.e / v.h);
@@ -735,6 +643,7 @@ function renderPlan() {
     const idx = [live && c[0] !== null ? 0 : -1, ...[loadedDate, man].map((d) => minIndex(c, (i) => S[i].date === d && inside(i)))];
     const valid = idx.filter((i) => i >= 0), low = Math.min(...valid.map((i) => c[i]));
     const win = idx.findIndex((i) => i >= 0 && c[i] <= low + margin(low));  // la primera columna que no pierde más que el margen
+    if (win >= 0) wins[win]++;
     const used = (i) => { const n = chargeSlots(v.h, i === 0 ? frac : 1); return S.slice(i, i + n).some((s) => s.est) || (sunOn && ws.slice(i, i + n).some((w) => w > 0)); };
     cells.forEach((cell, n) => {
       const i = idx[n], cts = i < 0 ? null : Math.round(c[i] * TAX * 100);
@@ -748,6 +657,8 @@ function renderPlan() {
     const btns = [1, 2].filter((n) => idx[n] >= 0 && t0(idx[n]) > nowMs).map((n) => calBtn(name, t0(idx[n]), t0(idx[n]) + v.h * 36e5, `Al calendario: ${['hoy', 'mañana'][n - 1]} ${S[idx[n]].hh}`));
     if (btns.map((b) => b.outerHTML).join('') !== cal.innerHTML) cal.replaceChildren(...btns);
   }
+  const W = ['ahora', 'hoy', 'mañana'], hay = [0, 1, 2].filter((n) => wins[n]);
+  set($('plan-mini'), hay.length === 1 ? 'mejor ' + W[hay[0]] : hay.map((n) => `${wins[n]} ${W[n]}`).join(' · '));
   set($('plan-nota'), `En verde, lo que compensa${sunOn ? ' contando el sol que te sobra' : ''}: por menos de 3 céntimos no merece la pena esperar.${est ? ' ≈ es una estimación.' : ''} Toca un aparato para ajustarlo o llevarlo al calendario.`);
 }
 // Calendario: en iPhone/iPad se abre el .ics (sale «Añadir a Calendario»); en el resto se descarga.
@@ -769,7 +680,7 @@ function renderHist() {
   $('hist').hidden = days.length < 7;
   const all = days.flatMap((d) => d.day.map((e) => e.price)), avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   $('hist-mini').textContent = `media ${pn(avg(all))}`;
-  const key = `${days[0]?.date}${days.length}${conImp}`;
+  const key = `${days[0]?.date}${days.length}`;
   if (!$('hist').open || key === histKey) return;
   histKey = key;
   const m = days.map((d) => ({ ...d, avg: avg(d.day.map((e) => e.price)) })), by = [...m].sort((a, b) => a.avg - b.avg);
@@ -788,17 +699,17 @@ function renderHist() {
       const e = d.day.find((x) => Number(x.hour) === h), c = el('i');  // día de 25 h: la primera 02; de 23 h: hueco
       if (e) {
         c.style.setProperty('--v', Math.round(Math.min(1, Math.max(0, (e.price - p5) / (p95 - p5 || 1))) * 100));
-        c.dataset.txt = `${fmtDate(d.date)}, ${h}–${h + 1} h: ${pn(e.price)} ${unidad()}`;
+        c.dataset.txt = `${fmtDate(d.date)}, ${h}–${h + 1} h: ${pn(e.price)} €/kWh`;
       } else c.style.background = 'none';
       grid.push(c);
     }
-    grid.push(el('span', dec(d.avg * (conImp ? TAX : 1), 3), 'hr'));
+    grid.push(el('span', dec(d.avg * TAX, 3), 'hr'));
   }
   $('heat').replaceChildren(...grid);
   $('heat').setAttribute('aria-label', `Precio por día y hora de los últimos ${days.length} días. De media, la hora más barata es de ${lo} a ${lo + 1} y la más cara de ${hi} a ${hi + 1}.`);
   $('heat').setAttribute('aria-valuemax', days.length * 24 - 1);
   $('hist-read').textContent = 'Toca una casilla para ver su precio.';
-  $('hist-leg').replaceChildren(pn(p5), el('span', null, 'ramp'), `${pn(p95)} ${unidad()} · en negrita, fines de semana y festivos`);
+  $('hist-leg').replaceChildren(pn(p5), el('span', null, 'ramp'), `${pn(p95)} €/kWh · en negrita, fines de semana y festivos`);
 }
 function heatPick(c) {
   if (!c?.dataset?.txt || c === cellsOn) return;
@@ -818,11 +729,8 @@ $('heat').onkeydown = (e) => {
   heatPick(xs[k < 0 ? 0 : k + step]);
 };
 // Tarjetas plegables: se recuerda cuáles estaban abiertas.
-// «¿Cuándo lo pongo?» sale abierta de partida, por eso guarda aparte si se cerró.
-if (get('pvpc-plan-cerrado', false) === true) $('plan-d').open = false;
-$('plan-d').addEventListener('toggle', () => put('pvpc-plan-cerrado', !$('plan-d').open));
 {
-  const ids = ['coche', 'sol', 'hist'], open = get('pvpc-abiertas', []);
+  const ids = ['plan', 'coche', 'sol', 'hist'], open = get('pvpc-abiertas', []);
   for (const id of ids) {
     if (Array.isArray(open) && open.includes(id)) $(id).open = true;
     $(id).addEventListener('toggle', () => { put('pvpc-abiertas', ids.filter((x) => $(x).open)); if (id === 'hist' && data) renderHist(); });
@@ -1118,30 +1026,32 @@ function renderSol() {
   const rows = [];
   let mini = null;
   if (casa && solar) {
-    const kp = $('s-kwp').valueAsNumber;
-    for (const [title, date] of [['Hoy', loadedDate], ['Mañana', addDays(loadedDate, 1)]]) {
-      const i = solar.daily.time.indexOf(date);
-      const mj = solar.daily.shortwave_radiation_sum[i];
-      if (i < 0 || typeof mj !== 'number') continue;
-      const m2 = dailyKwhM2(mj);
-      const [a, b] = sunHours(solar.daily.sunrise[i], solar.daily.sunset[i]);
-      const t = el('div');
-      t.append(el('b', title), el('span', ` · ${dec(m2, 1)} kWh/m²`, 'k'), el('p', `≈ ${kwhTxt(m2 * kp * PERF)} kWh con tus placas · sol de ${a} a ${b} h`));
-      const d = el('div', null, 'day');
-      d.append(t, icon(weatherIcon(solar.daily.weather_code[i]), 'big'));
-      if (title === 'Hoy') mini = [icon(weatherIcon(solar.daily.weather_code[i]), '', true), `hoy ≈ ${kwhTxt(m2 * kp * PERF)} kWh`];
-      if (rows.length) rows.push(el('div', null, 'sep'));
-      rows.push(d);
-      if (kp > 0) {
-        const kw = Array.from({ length: 16 }, (_, h) => (solarSlot(date, h + 6)?.w ?? 0) / 1000 * kp * PERF), use = $('s-casa').valueAsNumber;
-        const top = Math.max(0.1, use, ...kw), over = kw.reduce((s, x) => s + Math.max(0, x - use), 0);
-        const pr = el('div', null, 'prod'), ax = el('div', null, 'pax'), u = el('u');
-        pr.setAttribute('aria-hidden', 'true'); ax.setAttribute('aria-hidden', 'true');
-        kw.forEach((x, h) => { const b = el('i'); b.style.setProperty('--h', x / top * 100 + '%'); b.title = `${fmtRange(String(h + 6).padStart(2, '0'))} h: ${dec(x, 1)} kW`; pr.append(b); });
-        u.style.setProperty('--b', use / top * 100 + '%'); pr.append(u);
-        ax.append(...['6 h', '10', '14', '18', '22 h'].map((t) => el('span', t)));
-        rows.push(pr, ax, el('p', over >= 0.05 ? `Sobran ≈ ${kwhTxt(over)} kWh por encima de lo que gasta la casa (línea).` : 'No sobra sol: la casa se queda con todo.', 'k'));
+    const kp = $('s-kwp').valueAsNumber, use = $('s-casa').valueAsNumber;
+    const dias = [['Hoy', loadedDate], ['Mañana', addDays(loadedDate, 1)]].map(([title, date]) => {
+      const i = solar.daily.time.indexOf(date), mj = solar.daily.shortwave_radiation_sum[i];
+      const hs = Array.from({ length: 24 }, (_, h) => ({ h, ...solarSlot(date, h) }));
+      return { title, i, mj, hs };
+    }).filter((d) => d.i >= 0 && typeof d.mj === 'number');
+    // Las mismas horas y la misma escala los dos días, para poder compararlos.
+    const luz = dias.flatMap((d) => d.hs.filter((x) => x.day).map((x) => x.h)), a = Math.min(...luz), b = Math.max(...luz) + 1;
+    const top = Math.max(1, ...dias.flatMap((d) => d.hs.map((x) => x.w ?? 0)));
+    $('sol-rows').style.setProperty('--n', luz.length ? b - a : 0);
+    for (const { title, i, mj, hs } of dias) {
+      const m2 = dailyKwhM2(mj), tot = kp > 0 ? `≈ ${kwhTxt(m2 * kp * PERF)} kWh` : `${dec(m2, 1)} kWh/m²`;
+      const over = hs.reduce((s, x) => s + Math.max(0, (x.w ?? 0) / 1000 * kp * PERF - use), 0);
+      if (title === 'Hoy') mini = [icon(weatherIcon(solar.daily.weather_code[i]), '', true), `hoy ${tot}`];
+      const d = el('div'), pr = el('div', null, 'prod'), ax = el('div', null, 'pax'), m = (a + b) / 2;
+      pr.setAttribute('aria-hidden', 'true'); ax.setAttribute('aria-hidden', 'true');
+      for (const x of luz.length ? hs.slice(a, b) : []) {
+        const c = el('span'), t = el('div'), bar = el('i');
+        bar.style.setProperty('--h', (x.w ?? 0) / top * 100 + '%'); t.append(bar);
+        c.title = `${x.h}–${x.h + 1} h` + (x.icon ? `: ${ICON_ES[x.icon]}` : '') + (kp > 0 ? `, ${dec((x.w ?? 0) / 1000 * kp * PERF, 1)} kW` : '');
+        c.append(x.icon ? icon(x.icon, '', true) : el('div'), t); pr.append(c);
       }
+      if (luz.length) ax.append(...[a + ' h', Number.isInteger(m) ? m : null, b + ' h'].filter((t) => t !== null).map((t) => el('span', t)));
+      d.append(el('b', title), el('p', tot), pr, ax);
+      if (kp > 0) d.append(el('p', over >= 0.05 ? `Sobran ≈ ${kwhTxt(over)} kWh` : 'No sobra sol'));
+      rows.push(d);
     }
   }
   $('sol').hidden = !!casa && !rows.length;  // con población y sin previsión: nada de sol
