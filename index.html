@@ -163,12 +163,21 @@ ol.bars.sol li { grid-template-columns: 1em auto 1.1em minmax(0, 1fr) auto; }
 @supports (grid-template-columns: subgrid) { ol.bars.sol li { grid-template-columns: subgrid; } }
 .ic { width: 1.1em; height: 1.1em; flex: none; }
 .ic-sun { color: var(--sun); } .ic-psun, .ic-cloud { color: var(--cl); } .ic-rain { color: var(--rn); }
+/* Zonas de peaje 2.0TD: un cuadro por tramo consecutivo, dibujado con ::before (no cambia la altura de las filas); el hueco de 2px es solo visual. */
+.z-valle { --zb: rgb(0 160 210 / .15); --zl: rgb(0 160 210 / .32); }
+.z-llano { --zb: rgb(80 100 235 / .15); --zl: rgb(80 100 235 / .32); }
+.z-punta { --zb: rgb(240 90 120 / .15); --zl: rgb(240 90 120 / .32); }
+ol.bars li::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--zb); border: solid var(--zl); border-width: 0 1px; }
+ol.bars li.zs::before { top: 1px; border-top-width: 1px; border-radius: 6px 6px 0 0; }
+ol.bars li.ze::before { bottom: 1px; border-bottom-width: 1px; border-radius: 0 0 6px 6px; }
+ol.bars li.zs.ze::before { border-radius: 6px; }
 ol.bars li.now-row::after { content: ''; position: absolute; inset: 1px 2px; z-index: -1; border-radius: 5px; background: color-mix(in srgb, var(--fg) 12%, transparent); }
 .tri { text-align: center; line-height: 1; }
 .t-min { color: var(--barato-t); } .t-max { color: var(--caro-t); }
 .track { height: 12px; }
 .bar { height: 100%; border-radius: 3px; min-width: 2px; background: var(--c); }
 .val { text-align: right; color: var(--t); }
+.sw { display: inline-block; width: 1.4em; height: .9em; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--zl); border-radius: 3px; background: var(--zb); }
 .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 4px; }
 .dot { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: 4px; background: var(--c); }
 #estado { text-align: center; padding: 16px; }
@@ -322,6 +331,7 @@ footer { text-align: center; margin-top: 12px; }
     <p class="legend muted">
       <span><i class="dot barato"></i>barato</span><span><i class="dot medio"></i>medio</span><span><i class="dot caro"></i>caro</span>
       <span><b class="t-min">▼</b> más barata</span><span><b class="t-max">▲</b> más cara</span>
+      <span>peajes 2.0TD:</span><span><i class="sw z-valle"></i>Valle</span><span><i class="sw z-llano"></i>Llano</span><span><i class="sw z-punta"></i>Punta</span>
     </p>
     <p id="nota" class="muted" hidden>Mañana es una estimación a partir del mercado mayorista; el precio oficial se publica sobre las 20:15.</p>
     <details id="plan" class="plan">
@@ -403,7 +413,7 @@ footer { text-align: center; margin-top: 12px; }
   </footer>
 </main>
 <script type="module">
-import { VERSION, madridNow, addDays, isValidDate, buildUrl, extract, build, currentIndex, stats, level, fmtNum, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargePlan, chargeGridCost, fmtDuration, chargeSlots, PERF, geoUrl, forecastUrl, ICON_ES, weatherIcon, slotSolar, solarKwh, bestSolarStart, spareSun, minIndex, margin, bestStart, ics, dailyKwhM2 } from './pvpc.js?v=2.1.0';
+import { VERSION, madridNow, addDays, isValidDate, buildUrl, extract, build, currentIndex, stats, level, fmtNum, fmtDate, fmtRange, period, TAX, chargeKw, chargeEnergy, chargePlan, chargeGridCost, fmtDuration, chargeSlots, PERF, geoUrl, forecastUrl, ICON_ES, weatherIcon, slotSolar, solarKwh, bestSolarStart, spareSun, minIndex, margin, bestStart, ics, dailyKwhM2 } from './pvpc.js?v=2.1.1';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -482,12 +492,13 @@ function dayBlock(title, date, day, nowIdx, approx) {
   const s = stats(day);
   const n = (p) => (approx ? '≈ ' : '') + pn(p);
   const sum = el('p', `media ${n(s.avg)}`, 'sum muted');
+  const per = day.map((e) => period(date, e.hour));
   const sl = day.map((e) => solarSlot(date, e.hour));
   const hasSol = sl.some(Boolean);  // columna de iconos solo con previsión de ese día
   const ol = el('ol', null, 'bars' + (hasSol ? ' sol' : ''));
   day.forEach((e, i) => {
     const lv = level(e.price, s);
-    const li = el('li', null, i === nowIdx ? 'now-row' : null);
+    const li = el('li', null, `z-${per[i]}${per[i - 1] !== per[i] ? ' zs' : ''}${per[i + 1] !== per[i] ? ' ze' : ''}${i === nowIdx ? ' now-row' : ''}`);
     const track = el('div', null, 'track');
     const bar = el('div', null, 'bar ' + lv);
     bar.style.width = Math.min(100, Math.max(0, s.max > 0 ? e.price / s.max * 100 : 0)) + '%';

@@ -15,7 +15,7 @@ Web publicada: https://gonzabur.github.io/pvpc/
 - Simulación de otro día: `?fecha=AAAA-MM-DD`.
 - Subir `VERSION` en `pvpc.js` (se ve en el pie) en cada cambio publicado, y con ella el `?v=` del import de `pvpc.js` en `index.html` (evita mezclar versiones en caché).
 - Instalable en el móvil (iPhone/Android): `icon.svg` + `icon-*.png` + `manifest.webmanifest`; sin service worker (los datos son en vivo).
-- Franja de peaje 2.0TD (valle/llano/punta) de la hora mostrada; solo festivos nacionales de fecha fija (`FESTIVOS` en `pvpc.js`).
+- Franjas de peaje 2.0TD (valle/llano/punta) como zonas de color; solo festivos nacionales de fecha fija (`FESTIVOS` en `pvpc.js`).
 - Calculadora de carga del coche (tarjeta plegable): lo más barato contando las placas, evento de calendario (`.ics`), coste con IVA e impuesto eléctrico, hora de inicio más barata; recuerda los datos del coche en `localStorage`.
 - Botón de aspecto (arriba a la derecha): sigue al sistema o fuerza el tema opuesto; guardado en `localStorage` (`pvpc-tema`).
 - Sol (Open-Meteo, sin clave): la primera vez pide la población (`pvpc-casa`, solo en el dispositivo) y muestra iconos de tiempo por hora, el sol en la calculadora de carga y una tarjeta de producción estimada, con el tiempo de cada hora (kWh/m² × kWp × 80 %; kWp en `pvpc-placas`). Solo cuenta el sol que sobra tras el consumo de la casa (`pvpc-consumo`) y, si hay compensación (`pvpc-compensa`), usarlo cuesta el spot de esa hora. Si la previsión falla, todo lo solar se oculta.
